@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>태양계 탐험대 | Solar System Adventure</title>
+<style>
+:root{--bg:#070b22;--panel:#111a3d;--panel2:#182451;--text:#f4f6ff;--muted:#aab6df;--cyan:#72e4ff;--gold:#ffd36e;--green:#72e0ae;--red:#ff8297}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;background:radial-gradient(ellipse at 50% 0%,#263b78 0%,#10183e 36%,#070b22 75%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 70% 25%,#fff 98%,transparent),radial-gradient(1px 1px at 84% 73%,#fff 98%,transparent),radial-gradient(2px 2px at 31% 82%,#fff 98%,transparent),radial-gradient(1px 1px at 55% 61%,#fff 98%,transparent);background-size:230px 190px}
+button{font:inherit;cursor:pointer;border:0}
+.wrap{width:min(1100px,calc(100% - 28px));margin:0 auto;padding:28px 0 42px;position:relative}
+header{text-align:center;margin-bottom:22px;position:relative}
+.audio-toggle{position:absolute;right:0;top:0;background:#1d2b57;border:1px solid #53699f;color:#eef4ff;border-radius:999px;padding:9px 13px;font-weight:750;font-size:.86rem}
+.audio-toggle:hover{border-color:var(--cyan);background:#263967}
+@media(max-width:600px){.audio-toggle{position:static;margin-top:12px}}
+.eyebrow{color:var(--cyan);letter-spacing:.18em;font-weight:800;font-size:.78rem}
+h1{font-size:clamp(2rem,5vw,3.6rem);margin:7px 0 4px;line-height:1.1;text-shadow:0 0 24px #65cfff55}
+.subtitle{color:var(--muted);margin:0}
+.panel{background:linear-gradient(145deg,#17234bdf,#0e1737f2);border:1px solid #5368a766;border-radius:22px;box-shadow:0 18px 55px #0005;backdrop-filter:blur(8px)}
+.topbar{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px 18px;margin-bottom:14px;flex-wrap:wrap}
+.stat{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
+.stat strong{color:white;font-size:1.12rem}
+.progress{height:9px;background:#28345d;border-radius:20px;overflow:hidden;flex:1;min-width:120px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#63dfff,#8f9cff);transition:width .35s}
+.layout{display:grid;grid-template-columns:1fr;gap:14px}
+.map-panel{padding:20px;min-height:365px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.section-head h2{font-size:1.05rem;margin:0}
+.pill{border:1px solid #5a6c9b;color:var(--cyan);border-radius:99px;padding:5px 10px;font-size:.78rem}
+.space-map{position:relative;min-height:225px;border-radius:16px;background:radial-gradient(ellipse at center,#25366a66,transparent 65%),#080f2c;overflow-x:auto;overflow-y:hidden;padding:35px 18px 24px;scrollbar-color:#5269a8 #111b3d;scrollbar-width:thin}
+.space-map:after{content:"";position:absolute;left:28px;right:28px;top:57%;border-top:1px dashed #5d75b8;opacity:.55}
+.stops{position:relative;z-index:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:22px;min-width:900px;height:150px}
+.stop{display:flex;flex:1 0 72px;flex-direction:column;align-items:center;justify-content:center;gap:15px;min-width:0;text-align:center;color:#8e9ac4;font-size:.78rem;font-weight:700}
+.planet{width:var(--size,48px);height:var(--size,48px);flex:none;border-radius:50%;position:relative;display:block;border:1px solid #ffffff33;box-shadow:inset -10px -8px 16px #0008,inset 5px 4px 9px #ffffff44,0 0 13px #ffffff20}
+.stop.active .planet{outline:3px solid var(--cyan);outline-offset:5px;box-shadow:inset -10px -8px 16px #0008,inset 5px 4px 9px #ffffff44,0 0 28px #61dfffaa}
+.stop.done .planet{border:2px solid var(--green)}
+.stop.active,.stop.done{color:#fff}
+.sun{--size:72px;background:radial-gradient(circle at 32% 28%,#fffbd0 0%,#ffe36b 22%,#ff9c24 58%,#bd391c 100%);box-shadow:0 0 28px #ffb52b99,inset -12px -10px 16px #8b240b88}
+.mercury{--size:23px;background-image:radial-gradient(circle at 30% 35%,#555 0 2px,transparent 3px),radial-gradient(circle at 68% 65%,#555 0 3px,transparent 4px),radial-gradient(circle at 32% 25%,#e6e3dc,#85878a 55%,#444854)}
+.venus{--size:38px;background:repeating-linear-gradient(155deg,transparent 0 8px,#c88b4d88 9px 12px,transparent 13px 18px),radial-gradient(circle at 30% 25%,#ffe8ad,#d69a52 60%,#8e542c)}
+.earth{--size:42px;background:radial-gradient(ellipse at 65% 38%,#5bbd6a 0 12%,transparent 13%),radial-gradient(ellipse at 35% 60%,#66c86b 0 16%,transparent 17%),radial-gradient(circle at 30% 25%,#b4f6ff,#2786d8 58%,#123e85)}
+.mars{--size:32px;background:radial-gradient(circle at 32% 25%,#ffc18b,#d15b3d 55%,#702b24)}
+.jupiter{--size:68px;background:repeating-linear-gradient(0deg,#a65c39 0 7px,#e6bd83 8px 15px,#c47b4b 16px 22px,#f0d6a4 23px 29px);box-shadow:inset -12px -9px 17px #51291f99,inset 5px 4px 9px #fff5}
+.saturn{--size:58px;background:repeating-linear-gradient(0deg,#b88d58 0 8px,#e9d2a0 9px 16px,#c69a63 17px 23px)}
+.saturn:after{content:"";position:absolute;left:-19%;top:35%;width:138%;height:30%;border:5px solid #d8c18e;border-left-color:#a98659;border-right-color:#f0d9a5;border-radius:50%;transform:rotate(-22deg);z-index:-1;box-shadow:0 0 5px #f5dba766}
+.uranus{--size:48px;background:radial-gradient(circle at 32% 25%,#d7ffff,#83dce2 58%,#398aab)}
+.neptune{--size:47px;background:repeating-linear-gradient(0deg,transparent 0 9px,#173f9a55 10px 12px),radial-gradient(circle at 32% 25%,#9cbfff,#3159d2 58%,#102a78)}
+
+.current-info{margin-top:14px;padding:12px 14px;background:#1b2b58;border-radius:13px;display:flex;align-items:center;gap:12px}
+.current-info .big{font-size:2rem}
+.current-info small{display:block;color:var(--muted)}
+.quiz-panel{padding:22px;display:flex;flex-direction:column;min-height:365px}
+.quiz-panel h2{font-size:1.2rem;margin:0 0 8px}
+.timer-wrap{margin:2px 0 12px;padding:10px 12px 13px;background:#0b1434;border:1px solid #344a7d;border-radius:13px}
+.timer-meta{display:flex;justify-content:space-between;align-items:center;color:#dce8ff;font-size:.84rem;margin-bottom:8px}
+.timer-meta strong:last-child{color:var(--gold);font-variant-numeric:tabular-nums;font-size:1rem}
+.timer-track{height:15px;position:relative;border-radius:99px;background:#26345e;border:1px solid #53699e;overflow:visible;margin:0 13px}
+.timer-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#67e6ff,#7c9dff,#ffd36e);transition:width .06s linear}
+.timer-rocket{position:absolute;left:0%;top:50%;transform:translate(-50%,-56%);font-size:25px;line-height:1;filter:drop-shadow(0 0 5px #8deaff);transition:left .06s linear;z-index:2;white-space:nowrap}
+.timer-wrap.urgent .timer-meta strong:last-child{color:var(--red);animation:timerPulse .5s infinite alternate}
+.timer-wrap.urgent .timer-fill{background:linear-gradient(90deg,#ffbd68,#ff657f)}
+@keyframes timerPulse{to{transform:scale(1.12)}}
+.question{font-size:1.08rem;line-height:1.55;margin:12px 0 17px}
+.answers{display:grid;gap:9px}
+.answer{background:#202e5d;border:1px solid #3c5086;color:#f6f7ff;text-align:left;border-radius:12px;padding:12px 14px;transition:.15s}
+.answer:hover:not(:disabled){background:#2a4078;border-color:var(--cyan);transform:translateY(-1px)}
+.answer:disabled{cursor:default;opacity:.92}
+.answer.correct{border-color:var(--green);background:#174c4a}
+.answer.wrong{border-color:var(--red);background:#55283e}
+.feedback{margin-top:14px;padding:13px;border-radius:12px;background:#1b2b58;color:#e8edff;line-height:1.5}
+.feedback.good{border:1px solid #4cbd91}.feedback.bad{border:1px solid #d36c88}
+.primary{background:linear-gradient(100deg,#54d8f4,#8799ff);color:#08132e;font-weight:900;padding:12px 20px;border-radius:12px;box-shadow:0 8px 24px #5bcbef33}
+.primary:hover{filter:brightness(1.08)}
+.secondary{background:#26345f;color:white;border:1px solid #53669b;padding:10px 16px;border-radius:12px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:auto;padding-top:18px}
+.home-btn{background:#26345f;color:#eaf1ff;border:1px solid #6579ad;padding:11px 16px;border-radius:12px;font-weight:800}
+.home-btn:hover{background:#354878;border-color:var(--cyan)}
+.event-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}
+.start,.result{padding:34px;text-align:center}
+.start .rocket{font-size:4.5rem;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.start h2,.result h2{font-size:1.8rem;margin:8px 0}
+.start p,.result p{color:var(--muted);line-height:1.7;max-width:650px;margin:10px auto 22px}
+.rulegrid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 24px}
+.rule{background:#1d2b57;border:1px solid #41568c;border-radius:12px;padding:10px 14px;color:#dce6ff;font-size:.9rem}
+.difficulty-title{font-size:1rem;margin:20px 0 10px}
+.difficulty-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.difficulty-btn{min-width:130px;padding:12px 16px;border-radius:13px;background:#17254d;border:1px solid #455d94;color:#f5f7ff;display:flex;flex-direction:column;gap:4px;align-items:center}
+.difficulty-btn strong{font-size:1rem}
+.difficulty-btn small{color:#aebbe0;font-size:.78rem}
+.difficulty-btn.selected{border:2px solid var(--cyan);background:#1d3765;box-shadow:0 0 18px #62dfff44}
+.difficulty-description{color:var(--muted);font-size:.83rem;margin:10px 0 17px;min-height:1.3em}
+
+.event{padding:18px;text-align:center}
+.event .symbol{font-size:3rem}
+.event h2{margin:7px}
+.event p{color:var(--muted);line-height:1.6}
+.score-big{font-size:3.6rem;font-weight:900;color:var(--gold);margin:10px}
+.rank{font-size:1.15rem;color:var(--cyan);font-weight:800}
+footer{text-align:center;color:#8190bf;font-size:.78rem;margin-top:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.map-panel{min-height:auto}.quiz-panel{min-height:340px}.space-map{padding-left:14px;padding-right:14px}.topbar{gap:9px}.progress{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="eyebrow">SOLAR SYSTEM ADVENTURE</div><h1>🚀 태양계 탐험대</h1><p class="subtitle">태양에서 출발해 해왕성까지 순서대로 탐험하자!</p><button id="audioToggle" class="audio-toggle" type="button" aria-pressed="true">🎵 배경음악 켜짐</button></header>
+
+<section id="startScreen" class="panel start">
+  <div class="rocket">🚀</div>
+  <div class="eyebrow">MISSION BRIEFING</div>
+  <h2>우주 탐험을 시작할 준비가 됐나요?</h2>
+  <p>태양에서 출발해 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성 순서로 이동해요. 각 목적지에서 과학 문제를 풀어 보세요.</p>
+  <div class="rulegrid">
+    <div class="rule">🧠 총 10문제</div><div class="rule">⭐ 정답 1개당 10점</div><div class="rule">🏆 최고 100점</div><div class="rule">🪐 4지선다형</div>
+  </div>
+  <h3 class="difficulty-title">난이도를 선택하세요</h3>
+  <div class="difficulty-options" role="group" aria-label="게임 난이도">
+    <button class="difficulty-btn" data-level="easy" aria-pressed="false"><strong>🌱 쉬움</strong><small>기초 개념 중심</small></button>
+    <button class="difficulty-btn selected" data-level="normal" aria-pressed="true"><strong>🚀 보통</strong><small>기본 개념과 특징</small></button>
+    <button class="difficulty-btn" data-level="hard" aria-pressed="false"><strong>🌠 어려움</strong><small>응용·추론 문제</small></button>
+  </div>
+  <div id="difficultyDescription" class="difficulty-description">보통: 태양계의 기본 개념과 행성별 특징을 확인해요.</div>
+  <button class="primary" id="startBtn">탐험 시작하기</button>
+</section>
+
+<section id="gameScreen" class="hidden">
+  <div class="panel topbar">
+    <div class="stat">진행 <strong id="progressText">0 / 10</strong></div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="stat">점수 <strong id="scoreText">0점</strong></div>
+  </div>
+  <div class="layout">
+    <section class="panel map-panel">
+      <div class="section-head"><h2>🪐 탐험 경로</h2><span class="pill" id="locationPill">출발 준비</span></div>
+      <div class="space-map"><div class="stops" id="stops"></div></div>
+      <div class="current-info"><div class="big" id="currentEmoji">☀️</div><div><strong id="currentName">태양</strong><small id="currentDesc">태양은 태양계의 중심에 있는 별이에요.</small></div></div>
+    </section>
+    <section class="panel quiz-panel">
+      <div class="section-head"><h2 id="quizLabel">MISSION 01</h2><span class="pill">+10점</span></div>
+      <div id="quizContent">
+        <div class="timer-wrap" id="timerWrap" aria-label="문제 제한 시간 10초">
+          <div class="timer-meta"><strong>🚀 제한 시간</strong><strong><span id="timeText">10.0</span>초</strong></div>
+          <div class="timer-track" id="timerTrack">
+            <div class="timer-fill" id="timerFill"></div>
+            <span class="timer-rocket" id="timerRocket" aria-hidden="true">🚀</span>
+          </div>
+        </div>
+        <div class="question" id="questionText"></div>
+        <div class="answers" id="answers"></div>
+        <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+      </div>
+      <div class="actions"><button id="homeBtn" class="home-btn" type="button">⌂ 처음 화면</button><button id="nextBtn" class="primary hidden">다음 탐험으로 →</button></div>
+    </section>
+  </div>
+</section>
+
+<section id="eventScreen" class="panel event hidden">
+  <div class="symbol" id="eventSymbol">☄️</div><div class="eyebrow">SPACE EVENT</div><h2 id="eventTitle">소행성 지대 발견!</h2>
+  <p id="eventText"></p><div class="event-actions"><button id="eventHomeBtn" class="home-btn" type="button">⌂ 처음 화면</button><button class="primary" id="eventBtn">계속 탐험하기</button></div>
+</section>
+
+<section id="resultScreen" class="panel result hidden">
+  <div class="eyebrow">MISSION COMPLETE</div><div class="rocket">🌌</div><h2>해왕성 도착! 탐험 완료!</h2>
+  <div class="score-big" id="finalScore">0점</div><div class="rank" id="finalRank"></div>
+  <p id="resultMessage"></p>
+  <button class="primary" id="restartBtn">다시 탐험하기</button>
+</section>
+<footer>태양은 별이며, 수성부터 해왕성까지가 태양계의 8개 행성이에요.</footer>
+</div>
+<script>
+const planets=[
+ {name:"태양",emoji:"☀️",className:"sun",desc:"태양은 태양계의 중심에 있는 별이에요."},
+ {name:"수성",emoji:"☿",className:"mercury",desc:"태양에 가장 가까운 행성이에요."},
+ {name:"금성",emoji:"♀",className:"venus",desc:"두꺼운 이산화 탄소 대기와 강한 온실효과가 특징이에요."},
+ {name:"지구",emoji:"🌍",className:"earth",desc:"액체 상태의 물이 표면에 존재하는 행성이에요."},
+ {name:"화성",emoji:"🔴",className:"mars",desc:"산화철 때문에 붉게 보이는 행성이에요."},
+ {name:"목성",emoji:"🟠",className:"jupiter",desc:"태양계에서 가장 큰 행성이에요."},
+ {name:"토성",emoji:"🪐",className:"saturn",desc:"얼음과 암석 조각 등으로 이루어진 뚜렷한 고리가 있어요."},
+ {name:"천왕성",emoji:"🔵",className:"uranus",desc:"자전축이 크게 기울어진 푸른빛의 행성이에요."},
+ {name:"해왕성",emoji:"🔷",className:"neptune",desc:"태양에서 가장 멀리 떨어진 행성이에요."}
+];
+const questionBank=[
+ {planet:"태양",q:"태양은 어떤 종류의 천체일까요?",a:["행성","위성","별","소행성"],c:2,e:"태양은 스스로 빛과 열을 내는 별이에요. 행성은 태양 주위를 공전해요."},
+ {planet:"수성",q:"태양계에서 태양에 가장 가까운 행성은 무엇일까요?",a:["금성","수성","화성","지구"],c:1,e:"수성은 태양에 가장 가까운 행성이에요."},
+ {planet:"금성",q:"금성의 표면 온도가 매우 높은 주된 까닭은 무엇일까요?",a:["두꺼운 대기의 강한 온실효과","태양과 가장 가까워서","고리가 열을 내서","물이 많아서"],c:0,e:"금성은 이산화 탄소가 많은 두꺼운 대기 때문에 강한 온실효과가 나타나요."},
+ {planet:"지구",q:"현재 우리가 알고 있는 태양계 행성 중 생명체가 살고 있는 곳은 어디일까요?",a:["화성","금성","지구","목성"],c:2,e:"지구에는 액체 상태의 물과 생명체가 살아가는 데 필요한 여러 환경이 있어요."},
+ {planet:"화성",q:"화성이 붉은색으로 보이는 주된 이유는 무엇일까요?",a:["뜨거운 용암","표면의 산화철","붉은 식물","태양빛의 반사"],c:1,e:"화성 표면의 암석과 먼지에 산화철이 많이 포함되어 있어 붉게 보여요."},
+ {planet:"목성",q:"태양계에서 가장 큰 행성은 무엇일까요?",a:["토성","해왕성","지구","목성"],c:3,e:"목성은 태양계에서 가장 큰 행성이며 거대한 기체 행성이에요."},
+ {planet:"토성",q:"토성의 고리는 주로 무엇으로 이루어져 있을까요?",a:["불꽃과 연기","얼음과 암석 조각","액체 물","식물 조각"],c:1,e:"토성의 고리는 수많은 얼음 조각과 암석 조각 등으로 이루어져 있어요."},
+ {planet:"천왕성",q:"천왕성의 가장 독특한 특징 중 하나는 무엇일까요?",a:["표면에 바다가 있음","자전축이 크게 기울어져 있음","태양보다 큼","빛을 스스로 냄"],c:1,e:"천왕성은 자전축이 약 98도 기울어져 있어 옆으로 누운 것처럼 자전해요."},
+ {planet:"해왕성",q:"태양계에서 태양으로부터 가장 멀리 떨어진 행성은 무엇일까요?",a:["천왕성","토성","해왕성","목성"],c:2,e:"해왕성은 태양에서 가장 멀리 떨어진 8번째 행성이에요."},
+ {planet:"태양계 종합",q:"태양에서 바깥쪽으로 행성을 나열한 순서로 알맞은 것은 무엇일까요?",a:["수성-금성-지구-화성-목성-토성-천왕성-해왕성","금성-수성-지구-화성-토성-목성-해왕성-천왕성","수성-지구-금성-화성-목성-천왕성-토성-해왕성","지구-금성-수성-화성-목성-토성-천왕성-해왕성"],c:0,e:"태양에서 가까운 순서는 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요."},
+ {planet:"태양계 종합",q:"태양에 대한 설명으로 옳은 것은 무엇일까요?",a:["태양은 행성이다","태양은 스스로 빛을 내는 별이다","태양은 지구 주위를 돈다","태양은 태양계에서 가장 작은 천체다"],c:1,e:"태양은 스스로 빛과 열을 내는 별이며, 태양계 천체들이 태양의 중력 영향을 받아 움직여요."}
+];
+const questionBankByDifficulty = {
+ easy: [
+ {planet:"태양",q:"태양은 무엇일까요?",a:["별","행성","위성","혜성"],c:0,e:"태양은 스스로 빛을 내는 별이에요."},
+ {planet:"수성",q:"태양에서 가장 가까운 행성은 무엇일까요?",a:["지구","수성","금성","화성"],c:1,e:"수성은 태양에서 가장 가까운 행성이에요."},
+ {planet:"금성",q:"태양계에서 가장 뜨거운 행성은 무엇일까요?",a:["화성","지구","금성","수성"],c:2,e:"금성은 두꺼운 대기의 온실효과로 표면 온도가 매우 높아요."},
+ {planet:"지구",q:"우리가 살고 있는 행성은 무엇일까요?",a:["목성","지구","토성","화성"],c:1,e:"우리가 살고 있는 행성은 지구예요."},
+ {planet:"화성",q:"붉은 행성이라고 불리는 행성은 무엇일까요?",a:["금성","해왕성","화성","수성"],c:2,e:"화성 표면의 산화철 때문에 붉게 보여요."},
+ {planet:"목성",q:"태양계에서 가장 큰 행성은 무엇일까요?",a:["목성","지구","화성","수성"],c:0,e:"목성은 태양계에서 가장 큰 행성이에요."},
+ {planet:"토성",q:"뚜렷한 고리로 유명한 행성은 무엇일까요?",a:["지구","화성","토성","수성"],c:2,e:"토성은 얼음과 암석 조각으로 된 고리가 뚜렷해요."},
+ {planet:"천왕성",q:"푸른빛을 띠고 자전축이 크게 기울어진 행성은 무엇일까요?",a:["천왕성","금성","화성","수성"],c:0,e:"천왕성은 자전축이 크게 기울어진 행성이에요."},
+ {planet:"해왕성",q:"태양에서 가장 멀리 있는 행성은 무엇일까요?",a:["목성","천왕성","해왕성","토성"],c:2,e:"해왕성은 태양계에서 가장 멀리 있는 8번째 행성이에요."},
+ {planet:"태양계 종합",q:"태양에서 가장 가까운 행성부터 순서대로 나열한 것은?",a:["수성-금성-지구-화성-목성-토성-천왕성-해왕성","지구-금성-수성-화성-목성-토성-천왕성-해왕성","수성-지구-금성-화성-토성-목성-천왕성-해왕성","금성-수성-지구-화성-목성-천왕성-토성-해왕성"],c:0,e:"행성 순서는 수성, 금성, 지구, 화성, 목성, 토성, 천왕성, 해왕성이에요."}
+ ],
+ hard: [
+ {planet:"태양",q:"태양이 스스로 빛을 내는 까닭으로 가장 알맞은 것은?",a:["핵융합 반응으로 에너지를 방출하기 때문에","지구의 빛을 반사하기 때문에","표면이 얼음으로 덮여 있기 때문에","행성들이 빛을 보내기 때문에"],c:0,e:"태양 중심부에서는 핵융합 반응이 일어나며 에너지가 방출돼요."},
+ {planet:"수성",q:"수성의 대기가 매우 희박하다는 사실로 예상할 수 있는 특징은?",a:["낮과 밤의 온도 차가 매우 클 수 있다","항상 비가 많이 내린다","두꺼운 구름이 표면을 덮는다","강한 온실효과가 나타난다"],c:0,e:"수성은 대기가 매우 희박해 열을 저장하고 전달하는 효과가 작아 낮과 밤의 온도 차가 커요."},
+ {planet:"금성",q:"금성이 수성보다 태양에서 멀지만 더 뜨거운 주된 이유는?",a:["금성의 두꺼운 대기가 열을 가두기 때문에","금성이 태양보다 크기 때문에","금성에 바다가 많기 때문에","금성이 더 빠르게 자전하기 때문에"],c:0,e:"금성의 두꺼운 이산화 탄소 대기는 강한 온실효과를 일으켜요."},
+ {planet:"지구",q:"지구에 액체 상태의 물이 비교적 안정적으로 존재할 수 있는 중요한 조건은?",a:["태양과의 거리와 대기 등 여러 환경 조건","고리가 크기 때문","자전하지 않기 때문","태양빛을 전혀 받지 않기 때문"],c:0,e:"지구는 태양과의 거리, 대기압과 온도 등 여러 조건이 액체 상태의 물이 존재하기에 적절해요."},
+ {planet:"화성",q:"화성의 붉은 표면색을 만드는 물질과 가장 관련 있는 것은?",a:["산화철","액체 질소","메탄 얼음","소금 결정만으로 이루어진 표면"],c:0,e:"화성 표면의 먼지와 암석에 포함된 산화철이 붉은색을 띠게 해요."},
+ {planet:"목성",q:"목성이 지구형 행성과 구별되는 대표적인 특징은?",a:["주로 기체로 이루어진 거대 행성이다","단단한 암석 표면이 지구처럼 드러나 있다","태양 주위를 돌지 않는다","스스로 빛을 내는 별이다"],c:0,e:"목성은 주로 수소와 헬륨으로 이루어진 거대 기체 행성이에요."},
+ {planet:"토성",q:"토성의 고리가 매우 넓게 퍼져 있으면서도 얇게 보이는 이유로 알맞은 것은?",a:["고리를 이루는 입자들이 토성 주위를 넓은 원반 형태로 돌기 때문에","고리가 단단한 금속판이기 때문에","토성이 빛을 내기 때문에","고리가 대기로 이루어져 있기 때문에"],c:0,e:"토성의 고리는 수많은 작은 입자가 토성의 적도면 부근에서 공전하며 넓고 얇은 원반을 이뤄요."},
+ {planet:"천왕성",q:"천왕성의 계절 변화가 매우 독특한 주된 까닭은?",a:["자전축이 공전 궤도면에 대해 크게 기울어져 있기 때문에","태양에 가장 가깝기 때문에","위성이 하나도 없기 때문에","자전하지 않기 때문에"],c:0,e:"천왕성은 자전축이 약 98도 기울어져 있어 긴 계절 변화가 나타나요."},
+ {planet:"해왕성",q:"해왕성에서 매우 강한 바람이 관측되는 것은 어떤 특징과 관련이 있을까요?",a:["대기가 활발하게 움직이는 거대 얼음 행성이기 때문에","표면에 넓은 숲이 있기 때문에","태양과 가장 가깝기 때문에","고체 땅이 빠르게 회전하기 때문에"],c:0,e:"해왕성은 대기 활동이 활발하며 태양계에서 가장 빠른 수준의 바람이 관측돼요."},
+ {planet:"태양계 종합",q:"태양계의 안쪽 행성과 바깥쪽 거대 행성의 구분으로 가장 알맞은 것은?",a:["수성·금성·지구·화성은 지구형, 목성·토성·천왕성·해왕성은 거대 행성","수성부터 토성까지는 모두 지구형 행성","천왕성과 해왕성은 태양보다 안쪽에 있다","모든 행성은 크기와 구성이 같다"],c:0,e:"안쪽 네 행성은 주로 암석으로 된 지구형 행성이고, 바깥쪽 네 행성은 거대 행성이에요."}
+ ]
+};
+const events=[
+ {symbol:"☄️",title:"소행성 지대 발견!",text:"우주선 앞에 소행성 지대가 나타났어요. 탐험 경로를 확인하고 안전한 길로 통과합니다."},
+ {symbol:"☀️",title:"태양 활동 관측!",text:"태양에서는 흑점과 태양 플레어 같은 활동이 나타날 수 있어요. 관측 기록을 저장하고 탐험을 이어갑니다."},
+ {symbol:"💨",title:"강한 우주 환경!",text:"행성마다 대기와 환경이 달라요. 우주선의 관측 장비를 점검하고 다음 목적지로 이동합니다."}
+];
+let questions=[],qIndex=0,score=0,answered=false,currentPlanetIndex=0,eventQueue=[];
+let timerInterval=null,questionStartedAt=0,TIME_LIMIT_MS=10000;
+let selectedDifficulty="normal";
+const difficultyLabels={easy:"쉬움",normal:"보통",hard:"어려움"};
+const difficultyDescriptions={
+ easy:"쉬움: 행성의 이름과 대표적인 특징을 확인하는 기초 문제예요.",
+ normal:"보통: 태양계의 기본 개념과 행성별 특징을 확인해요.",
+ hard:"어려움: 행성의 환경과 특징을 연결해 생각하는 응용 문제예요."
+};
+const $=id=>document.getElementById(id);
+
+function stopQuestionTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+}
+function updateQuestionTimer(){
+  if(answered)return;
+  const elapsed=Date.now()-questionStartedAt;
+  const remaining=Math.max(0,TIME_LIMIT_MS-elapsed);
+  const elapsedRatio=Math.min(1,elapsed/TIME_LIMIT_MS);
+  $("timeText").textContent=(remaining/1000).toFixed(1);
+  $("timerFill").style.width=(elapsedRatio*100)+"%";
+  $("timerRocket").style.left=(elapsedRatio*100)+"%";
+  $("timerWrap").classList.toggle("urgent",remaining<=3000);
+  if(remaining<=0){
+    stopQuestionTimer();
+    chooseAnswer(-1);
+  }
+}
+function startQuestionTimer(){
+  stopQuestionTimer();
+  questionStartedAt=Date.now();
+  $("timerWrap").classList.remove("urgent");
+  $("timeText").textContent="10.0";
+  $("timerFill").style.width="0%";
+  $("timerRocket").style.left="0%";
+  timerInterval=setInterval(updateQuestionTimer,50);
+}
+
+/* Web Audio로 배경음악과 효과음을 직접 생성합니다.
+   외부 음원 파일이나 저작권이 있는 음악을 사용하지 않습니다. */
+let audioCtx=null, musicTimer=null, musicEnabled=true, musicStep=0;
+function getAudioContext(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return null;
+  if(!audioCtx)audioCtx=new AudioContextClass();
+  return audioCtx;
+}
+function playTone(freq,start,duration,type="sine",volume=.035){
+  const ctx=getAudioContext();if(!ctx||ctx.state!=="running")return;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,start);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+.035);
+  gain.gain.setValueAtTime(volume,start+Math.max(.04,duration-.06));
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(start);osc.stop(start+duration+.02);
+}
+function playCorrectSound(){
+  const ctx=getAudioContext();if(!ctx||ctx.state!=="running")return;
+  const t=ctx.currentTime+.02;
+  playTone(660,t,.18,"sine",.085);
+  playTone(880,t+.16,.2,"sine",.08);
+  playTone(1174.66,t+.34,.3,"sine",.075);
+}
+function playWrongSound(){
+  const ctx=getAudioContext();if(!ctx||ctx.state!=="running")return;
+  const t=ctx.currentTime+.02;
+  playTone(240,t,.25,"triangle",.075);
+  playTone(175,t+.2,.36,"triangle",.065);
+}
+const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
+function musicTick(){
+  if(!musicEnabled||!audioCtx||audioCtx.state!=="running")return;
+  const t=audioCtx.currentTime+.03;
+  const note=melody[musicStep%melody.length];
+  playTone(note,t,.48,"sine",.025);
+  if(musicStep%4===0)playTone(note/2,t,.62,"triangle",.014);
+  musicStep++;
+}
+async function startMusic(){
+  if(!musicEnabled)return;
+  const ctx=getAudioContext();if(!ctx)return;
+  try{if(ctx.state!=="running")await ctx.resume();}catch(e){return;}
+  if(musicTimer)clearInterval(musicTimer);
+  musicStep=0;musicTick();musicTimer=setInterval(musicTick,560);
+}
+function stopMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+}
+function updateAudioButton(){
+  const btn=$("audioToggle");if(!btn)return;
+  btn.textContent=musicEnabled?"🎵 배경음악 켜짐":"🔇 배경음악 꺼짐";
+  btn.setAttribute("aria-pressed",String(musicEnabled));
+}
+async function toggleMusic(){
+  musicEnabled=!musicEnabled;
+  if(musicEnabled)await startMusic();else stopMusic();
+  updateAudioButton();
+}
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setupStops(){
+ $("stops").innerHTML=planets.map((p,i)=>`<div class="stop" id="stop${i}"><div class="planet ${p.className}" aria-label="${p.name}"></div><span>${p.name}</span></div>`).join("");
+}
+function updateMap(){
+ planets.forEach((p,i)=>{let el=$("stop"+i);el.classList.toggle("active",i===currentPlanetIndex);el.classList.toggle("done",i<currentPlanetIndex)});
+ let p=planets[currentPlanetIndex];$("currentEmoji").textContent=p.emoji;$("currentName").textContent=p.name;$("currentDesc").textContent=p.desc;$("locationPill").textContent=p.name+" 탐험 중";
+}
+function goHome(){
+ stopQuestionTimer();
+ stopMusic();
+ answered=true;
+ $("gameScreen").classList.add("hidden");
+ $("eventScreen").classList.add("hidden");
+ $("resultScreen").classList.add("hidden");
+ $("startScreen").classList.remove("hidden");
+ $("progressText").textContent="0 / 10";
+ $("progressBar").style.width="0%";
+ $("scoreText").textContent="0점";
+}
+function startGame(){
+ stopQuestionTimer();
+ if(musicEnabled)startMusic();
+ const selectedBank=selectedDifficulty==="easy"?questionBankByDifficulty.easy:
+                    selectedDifficulty==="hard"?questionBankByDifficulty.hard:questionBank;
+ questions=selectedBank.map(item=>{
+   const correctAnswer=item.a[item.c];
+   const options=shuffle(item.a);
+   return {...item,a:options,c:options.indexOf(correctAnswer)};
+ });
+ qIndex=0;score=0;currentPlanetIndex=0;answered=false;
+ eventQueue=shuffle([0,1,2]);$("startScreen").classList.add("hidden");$("resultScreen").classList.add("hidden");$("eventScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");setupStops();renderQuestion();
+}
+function renderQuestion(){
+ if(qIndex>=10){finishGame();return}
+ answered=false;
+ const q=questions[qIndex];
+ const planetIdx=planets.findIndex(p=>p.name===q.planet);
+ currentPlanetIndex=planetIdx<0?8:planetIdx;
+ updateMap();
+ $("progressText").textContent=`${qIndex} / 10`;$("progressBar").style.width=(qIndex*10)+"%";$("scoreText").textContent=score+"점";
+ $("quizLabel").textContent=`${difficultyLabels[selectedDifficulty]} · MISSION ${String(qIndex+1).padStart(2,"0")} · ${q.planet}`;
+ $("questionText").textContent=q.q;$("feedback").className="feedback hidden";$("feedback").textContent="";$("nextBtn").classList.add("hidden");
+ $("answers").innerHTML="";
+ q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=`${i+1}. ${answer}`;b.addEventListener("click",()=>chooseAnswer(i));$("answers").appendChild(b)});
+ startQuestionTimer();
+}
+function chooseAnswer(choice){
+ if(answered)return;answered=true;stopQuestionTimer();const q=questions[qIndex];const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===choice&&choice!==q.c)b.classList.add("wrong")});
+ const correct=choice===q.c;if(correct){score+=10;playCorrectSound();}else{playWrongSound();}
+ const timedOut=choice===-1;
+ const fb=$("feedback");fb.classList.remove("hidden");fb.classList.add(correct?"good":"bad");
+ fb.innerHTML=`<strong>${correct?"정답이에요! +10점 🎉":timedOut?"시간 초과! 정답을 확인해 봐요. ⏰":"아쉬워요! 정답을 확인해 봐요."}</strong><br>${q.e}`;
+ $("scoreText").textContent=score+"점";$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=qIndex===9?"결과 확인하기 →":"다음 탐험으로 →";
+}
+function nextStep(){
+ qIndex++;
+ if(qIndex>=10){finishGame();return}
+ // 짧은 이벤트를 3회, 문제 흐름을 끊지 않는 안내 카드로 표시
+ if(eventQueue.length && [2,5,8].includes(qIndex)){
+   const ev=events[eventQueue.shift()];$("gameScreen").classList.add("hidden");$("eventScreen").classList.remove("hidden");
+   $("eventSymbol").textContent=ev.symbol;$("eventTitle").textContent=ev.title;$("eventText").textContent=ev.text;
+ }else renderQuestion();
+}
+function continueEvent(){$("eventScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");renderQuestion()}
+function finishGame(){
+ stopQuestionTimer();
+ $("gameScreen").classList.add("hidden");$("eventScreen").classList.add("hidden");$("resultScreen").classList.remove("hidden");$("progressBar").style.width="100%";$("progressText").textContent="10 / 10";$("finalScore").textContent=score+"점";
+ let rank,msg;
+ if(score===100){rank="🏆 우주 과학 마스터";msg="완벽한 탐험이에요! 태양계 지식을 아주 잘 이해하고 있어요."}
+ else if(score>=80){rank="🌟 은하계 탐험 전문가";msg="훌륭해요! 몇 가지 내용을 다시 살펴보면 더 완벽해질 거예요."}
+ else if(score>=60){rank="🪐 행성 탐험가";msg="좋은 탐험이었어요. 해설을 다시 읽고 한 번 더 도전해 보세요."}
+ else if(score>=40){rank="🚀 우주 견습 대원";msg="탐험을 마쳤어요! 행성의 특징을 복습하고 다시 도전해 봐요."}
+ else{rank="✨ 우주 새내기";msg="첫 탐험을 완료했어요. 다시 도전하면서 태양계 지식을 쌓아 봐요."}
+ $("finalRank").textContent=rank;$("resultMessage").textContent=msg;
+}
+$("startBtn").addEventListener("click",startGame);$("nextBtn").addEventListener("click",nextStep);$("eventBtn").addEventListener("click",continueEvent);$("restartBtn").addEventListener("click",startGame);
+$("homeBtn").addEventListener("click",goHome);$("eventHomeBtn").addEventListener("click",goHome);
+$("audioToggle").addEventListener("click",toggleMusic);
+document.querySelectorAll(".difficulty-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+   selectedDifficulty=btn.dataset.level;
+   document.querySelectorAll(".difficulty-btn").forEach(other=>{
+     const active=other===btn;
+     other.classList.toggle("selected",active);
+     other.setAttribute("aria-pressed",String(active));
+   });
+   $("difficultyDescription").textContent=difficultyDescriptions[selectedDifficulty];
+ });
+});
+updateAudioButton();
+</script>
+</body>
+</html>
